@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOO "Архитектор бюро" - Material Estimation Module</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .specification-table th, .specification-table td {
+            border: 1px solid #1f2937;
+            padding: 8px 12px;
+            text-align: center;
+        }
+        .specification-table th {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased p-6">
+
+    <div class="max-w-6xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+        <h1 class="text-2xl font-bold text-gray-800 mb-2">Concrete & Rebar Calculation Module</h1>
+        <p class="text-sm text-gray-500 mb-6">TOO "Архитектор бюро" — AutoCAD КЖ Data Processing Engine</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="space-y-4 bg-gray-50 p-6 rounded-xl border border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-700 border-b pb-2">1. Structural Parameters (Concrete)</h2>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Length (m)</label>
+                        <input type="number" id="length" class="w-full p-2 border border-gray-300 rounded-lg bg-white text-sm" value="1.0" step="0.1">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Width (m)</label>
+                        <input type="number" id="width" class="w-full p-2 border border-gray-300 rounded-lg bg-white text-sm" value="1.0" step="0.1">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Height/Thick (m)</label>
+                        <input type="number" id="height" class="w-full p-2 border border-gray-300 rounded-lg bg-white text-sm" value="1.0" step="0.1">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Concrete Grade</label>
+                    <select id="concreteGrade" class="w-full p-2 border border-gray-300 rounded-lg bg-white text-sm">
+                        <option value="C20/25">Бетон кл. C20/25</option>
+                        <option value="C25/30">Бетон кл. C25/30</option>
+                    </select>
+                </div>
+
+                <h2 class="text-lg font-semibold text-gray-700 border-b pt-4 pb-2">2. Reinforcement Parameters (Rebar)</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Rebar Diameter</label>
+                        <select id="rebarDiameter" class="w-full p-2 border border-gray-300 rounded-lg bg-white text-sm">
+                            <option value="8">Ø 8 A240 (0.395 kg/m)</option>
+                            <option value="10">Ø 10 A500C (0.617 kg/m)</option>
+                            <option value="12">Ø 12 A500C (0.888 kg/m)</option>
+                            <option value="16">Ø 16 A500C (1.580 kg/m)</option>
+                            <option value="22">Ø 22 A500C (2.980 kg/m)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Total Linear Meters (п.м.)</label>
+                        <input type="number" id="linearMeters" class="w-full p-2 border border-gray-300 rounded-lg bg-white text-sm" value="1000" step="10">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Quantity (pcs)</label>
+                        <input type="number" id="quantity" class="w-full p-2 border border-gray-300 rounded-lg bg-white text-sm" value="1">
+                    </div>
+                </div>
+                
+                <button onclick="calculateMaterials()" class="w-full bg-indigo-600 text-white font-medium py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer text-sm shadow-sm">
+                    Calculate & Add to Specification
+                </button>
+            </div>
+
+            <div class="flex flex-col">
+                <h2 class="text-lg font-semibold text-gray-700 mb-3">Autocad Specification Table Output (Спецификация)</h2>
+                <div class="overflow-x-auto flex-grow border rounded-xl p-4 bg-white">
+                    <table class="specification-table w-full text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700">
+                                <th>Поз.</th>
+                                <th>Обозначение</th>
+                                <th>Наименование</th>
+                                <th>Кол.</th>
+                                <th>Масса ед., кг.</th>
+                                <th>Примечание</th>
+                            </tr>
+                        </thead>
+                        <tbody id="specBody">
+                            <tr>
+                                <td colspan="6" class="text-gray-400 py-6">No calculations processed yet. Enter details on the left.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex justify-between items-center">
+                    <div>
+                        <p class="text-xs text-emerald-600 font-medium">Total Concrete Volume</p>
+                        <p class="text-xl font-bold text-emerald-900" id="totalConcrete">0.00 m³</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-emerald-600 font-medium">Total Steel Mass</p>
+                        <p class="text-xl font-bold text-emerald-900" id="totalSteel">0.00 kg</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Linear mass densities in kg/m
+        const rebarDensities = {
+            "8": 0.395,
+            "10": 0.617, // Standard theoretical weight for 10mm
+            "12": 0.888,
+            "16": 1.580,
+            "22": 2.980
+        };
+
+        let calculationCounter = 1;
+        let runningConcreteVolume = 0;
+        let runningSteelMass = 0;
+
+        function calculateMaterials() {
+            // Get inputs
+            const length = parseFloat(document.getElementById('length').value);
+            const width = parseFloat(document.getElementById('width').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const concreteGrade = document.getElementById('concreteGrade').value;
+            
+            const diameter = document.getElementById('rebarDiameter').value;
+            const linearMeters = parseFloat(document.getElementById('linearMeters').value);
+            const quantity = parseInt(document.getElementById('quantity').value);
+
+            // Calculations
+            const concreteM3 = length * width * height;
+            const unitMass = rebarDensities[diameter];
+            const totalRebarMass = linearMeters * unitMass * quantity;
+
+            // Update totals
+            runningConcreteVolume += concreteM3;
+            runningSteelMass += totalRebarMass;
+
+            document.getElementById('totalConcrete').innerText = runningConcreteVolume.toFixed(2) + " m³";
+            document.getElementById('totalSteel').innerText = runningSteelMass.toFixed(2) + " kg";
+
+            // Add row to spec table
+            const specBody = document.getElementById('specBody');
+            
+            // Clear default message if it's the first entry
+            if(calculationCounter === 1) {
+                specBody.innerHTML = '';
+            }
+
+            const newRow = `
+                <tr class="hover:bg-gray-50">
+                    <td class="font-medium">${calculationCounter}</td>
+                    <td class="text-[10px] text-gray-500 font-mono">ГОСТ 34028-2016</td>
+                    <td class="text-left">Ø ${diameter} A500C &nbsp;&nbsp;п.м.${linearMeters}</td>
+                    <td>${quantity}</td>
+                    <td>${unitMass.toFixed(2)}</td>
+                    <td class="font-semibold">${totalRebarMass.toFixed(1)}</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="text-left pl-6 text-gray-500 text-[10px]">Материалы: Бетон кл. ${concreteGrade}</td>
+                    <td>1</td>
+                    <td colspan="2" class="font-semibold underline">${concreteM3.toFixed(2)} м³</td>
+                </tr>
+            `;
+            
+            specBody.innerHTML += newRow;
+            calculationCounter++;
+        }
+    </script>
+
+</body>
+</html>
